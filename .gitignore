@@ -1,0 +1,5 @@
+.env
+coverage
+coverage.out
+/server
+task/

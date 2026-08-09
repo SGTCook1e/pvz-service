@@ -1,0 +1,32 @@
+services:
+  postgresql:
+    image: postgres:16
+    container_name: pvz_postgres
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: pvz
+      POSTGRES_PASSWORD: pvz
+      POSTGRES_DB: pvz
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pvz -d pvz"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  server:
+    build: .
+    container_name: pvz_server
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: postgresql://pvz:pvz@postgresql:5432/pvz?sslmode=disable
+      JWT_SECRET: ${JWT_SECRET:-pvz-dev-secret}
+    depends_on:
+      postgresql:
+        condition: service_healthy
+
+volumes:
+  pgdata:
